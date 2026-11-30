@@ -74,7 +74,7 @@
                     <Border Style="{StaticResource PastillaEstado}" Background="{StaticResource EstadoLimpieza}" Margin="0,0,6,0">
                         <TextBlock Text="P · Pendiente de limpieza" Foreground="#222222"/></Border>
                 </WrapPanel>
-                <TextBlock x:Name="lblSeleccion" Margin="0,6,0,0" Text="Haz clic en un día libre para empezar y en otro para terminar la estancia."/>
+                <TextBlock x:Name="lblSeleccion" Margin="0,6,0,0" Text="Haz clic en el primer día libre y, si quieres más noches, en el último día libre. La salida es al día siguiente del último día marcado."/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
                 <Button x:Name="btnCerrar" Content="Cerrar" Style="{StaticResource BotonNeutro}"

@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using CampingRobledal.Datos;
+using CampingRobledal.Utilidades;
 
 namespace CampingRobledal
 {
@@ -13,6 +14,8 @@ namespace CampingRobledal
     public partial class VentanaDisponibilidad : Window
     {
         private const int MaxDias = 42;
+        private const string TextoInstruccionSeleccion =
+            "Haz clic en el primer día libre y, si quieres más noches, en el último día libre. La salida es al día siguiente del último día marcado.";
 
         private class Celda
         {
@@ -65,14 +68,10 @@ namespace CampingRobledal
         private static char EstadoDia(Alojamiento a, DateTime dia)
         {
             if (a.Estado == EstadoAlojamiento.EnReparacion) return 'X';
-            foreach (Reserva r in DatosPrueba.Reservas)
-            {
-                if (r.Alojamiento != a) continue;
-                if (r.Estado == EstadoReserva.Anulada || r.Estado == EstadoReserva.Finalizada) continue;
-                if (r.Entrada.Date <= dia && dia < r.Salida.Date)
-                    return r.Estado == EstadoReserva.CheckIn ? 'O' : 'R';
-            }
-            if (a.Estado == EstadoAlojamiento.PendienteLimpieza && dia == DateTime.Today) return 'P';
+            Reserva ocupante = Disponibilidad.ReservaQueOcupa(a, dia, null);
+            if (ocupante != null)
+                return ocupante.Estado == EstadoReserva.CheckIn ? 'O' : 'R';
+            if (a.Estado == EstadoAlojamiento.PendienteLimpieza && dia.Date == DateTime.Today) return 'P';
             return 'L';
         }
 
@@ -308,8 +307,12 @@ namespace CampingRobledal
                 bool todosLibres = true;
                 for (DateTime d = selInicio.Value; d <= celda.Dia; d = d.AddDays(1))
                     if (EstadoDia(celda.Alojamiento, d) != 'L') { todosLibres = false; break; }
-                if (todosLibres) selFin = celda.Dia;
-                else empezar = true;
+                if (!todosLibres)
+                {
+                    lblSeleccion.Text = "Hay días no libres entre los dos clics. Elige otro último día o empieza de nuevo.";
+                    return;
+                }
+                selFin = celda.Dia;
             }
             if (empezar)
             {
@@ -323,15 +326,24 @@ namespace CampingRobledal
         private void ActualizarSeleccion()
         {
             bool hay = selAlojamiento != null && selInicio.HasValue;
-            btnReservar.IsEnabled = hay;
             if (!hay)
             {
-                lblSeleccion.Text = "Haz clic en un día libre para empezar y en otro para terminar la estancia.";
+                btnReservar.IsEnabled = false;
+                lblSeleccion.Text = TextoInstruccionSeleccion;
                 return;
             }
             DateTime entrada = selInicio.Value;
             DateTime salida = (selFin ?? selInicio.Value).AddDays(1);
             int noches = (salida - entrada).Days;
+            Bungalow bungalow = selAlojamiento as Bungalow;
+            if (bungalow != null && bungalow.EstanciaMinima.HasValue && noches < bungalow.EstanciaMinima.Value)
+            {
+                btnReservar.IsEnabled = false;
+                lblSeleccion.Text = "Este bungalow exige al menos " + bungalow.EstanciaMinima.Value
+                    + " noches: amplía la selección con otro clic.";
+                return;
+            }
+            btnReservar.IsEnabled = true;
             lblSeleccion.Text = selAlojamiento.Nombre + " · entrada " + entrada.ToString("dd/MM/yyyy")
                 + " · salida " + salida.ToString("dd/MM/yyyy") + " · " + noches + (noches == 1 ? " noche" : " noches");
         }

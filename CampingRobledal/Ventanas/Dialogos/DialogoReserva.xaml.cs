@@ -1,6 +1,5 @@
 using System;
 using System.ComponentModel;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -83,11 +82,14 @@ namespace CampingRobledal
             var entrada = dpEntrada.SelectedDate;
             var salida = dpSalida.SelectedDate;
             bool fechasValidas = entrada.HasValue && salida > entrada;
-            bool solapada = fechasValidas && alojamiento != null && DatosPrueba.Reservas.Any(otra =>
-                otra != Reserva && otra.Estado != EstadoReserva.Anulada && otra.Alojamiento == alojamiento
-                && otra.Entrada < salida && otra.Salida > entrada);
+            bool enReparacion = alojamiento != null && alojamiento.Estado == EstadoAlojamiento.EnReparacion;
+            bool solapada = fechasValidas && alojamiento != null
+                && Disponibilidad.HaySolapamiento(alojamiento, entrada.Value, salida.Value, Reserva);
             lblCapacidad.Text = alojamiento == null ? "" : $"Máx. {alojamiento.Capacidad} en este alojamiento";
             var estancia = new Reserva { Alojamiento = alojamiento, Entrada = entrada.GetValueOrDefault(), Salida = salida.GetValueOrDefault() };
+            var bungalow = alojamiento as Bungalow;
+            bool estanciaInsuficiente = fechasValidas && bungalow != null && bungalow.EstanciaMinima.HasValue
+                && estancia.Noches < bungalow.EstanciaMinima.Value;
             lblNoches.Text = fechasValidas ? $"Noches: {estancia.Noches}" : "Noches: —";
             lblImporte.Text = "Importe: —";
             if (fechasValidas && alojamiento != null)
@@ -103,9 +105,25 @@ namespace CampingRobledal
             Revisar(txtTelefono, lblErrorTelefono, Validacion.EsTelefono(txtTelefono.Text), "El teléfono debe tener 9 cifras, p. ej. 612345678.");
             Revisar(txtTelefono2, lblErrorTelefono2, string.IsNullOrWhiteSpace(txtTelefono2.Text) || Validacion.EsTelefono(txtTelefono2.Text), "El teléfono debe tener 9 cifras, p. ej. 612345678.");
             Revisar(txtEmail, lblErrorEmail, string.IsNullOrWhiteSpace(txtEmail.Text) || Validacion.EsEmail(txtEmail.Text), "Escribe un correo válido, p. ej. nombre@correo.es.");
-            Revisar(cmbAlojamiento, lblErrorAlojamiento, alojamiento != null, "Selecciona un alojamiento, p. ej. una parcela.");
+            string mensajeAlojamiento = enReparacion
+                ? "Ese alojamiento está en reparación. Elige otro, p. ej. Parcela 1."
+                : "Selecciona un alojamiento, p. ej. una parcela.";
+            if (enReparacion)
+                valido &= Validacion.Comprobar(true, cmbAlojamiento, lblErrorAlojamiento, false, mensajeAlojamiento);
+            else
+                Revisar(cmbAlojamiento, lblErrorAlojamiento, alojamiento != null, mensajeAlojamiento);
             Revisar(dpEntrada, lblErrorEntrada, entrada.HasValue, "Indica la llegada, p. ej. 01/07/2027.");
-            Revisar(dpSalida, lblErrorSalida, fechasValidas && !solapada, solapada ? "Ya hay una reserva en ese periodo. Elige fechas libres, p. ej. desde su salida." : "La salida debe ser posterior a la entrada, p. ej. el día siguiente.");
+            string mensajeSalida;
+            if (!fechasValidas)
+                mensajeSalida = "La salida debe ser posterior a la entrada, p. ej. el día siguiente.";
+            else if (estanciaInsuficiente)
+                mensajeSalida = $"Este bungalow exige al menos {bungalow.EstanciaMinima.Value} noches, p. ej. salida el {entrada.Value.Date.AddDays(bungalow.EstanciaMinima.Value):dd/MM/yyyy}.";
+            else
+                mensajeSalida = "Ya hay una reserva en ese periodo. Elige fechas libres, p. ej. desde su salida.";
+            if (estanciaInsuficiente || solapada)
+                valido &= Validacion.Comprobar(true, dpSalida, lblErrorSalida, false, mensajeSalida);
+            else
+                Revisar(dpSalida, lblErrorSalida, fechasValidas, mensajeSalida);
             btnGuardar.IsEnabled = valido;
             return valido;
         }
