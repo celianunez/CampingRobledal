@@ -10,7 +10,7 @@
         <WrapPanel Grid.Row="0" Margin="0,0,0,8">
             <TextBlock Text="Buscar:" VerticalAlignment="Center" Margin="0,0,6,0"/>
             <TextBox x:Name="txtBuscarReserva" Width="200" Margin="0,0,16,0" VerticalAlignment="Center"
-                     ToolTip="Busca por cliente o teléfono (Ctrl+F)" TextChanged="Filtro_Cambiado"/>
+                     ToolTip="Busca por número de reserva, cliente o teléfono (Ctrl+F)" TextChanged="Filtro_Cambiado"/>
             <TextBlock Text="Entrada desde:" VerticalAlignment="Center" Margin="0,0,6,0"/>
             <DatePicker x:Name="dpFiltroEntrada" Width="130" Margin="0,0,16,0"
                         ToolTip="Muestra las reservas con entrada a partir de esta fecha" SelectedDateChanged="Filtro_Cambiado"/>

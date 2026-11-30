@@ -21,7 +21,8 @@ namespace CampingRobledal
         {
             InitializeComponent();
 
-            // Desplegable de alojamientos: "Todos" + todos los nombres
+            // El desplegable de alojamientos se rellena en ActualizarVista (al cargar la pestaña)
+            RecargarFiltroAlojamiento();
             vista = CollectionViewSource.GetDefaultView(DatosPrueba.Reservas);
             vista.Filter = FiltrarReserva;
             dgReservas.ItemsSource = vista;
@@ -33,7 +34,7 @@ namespace CampingRobledal
         {
             Reserva r = o as Reserva;
             if (r == null) return false;
-            if (!Texto.Contiene(r.Cliente + " " + r.Telefono, txtBuscarReserva.Text)) return false;
+            if (!Texto.Contiene(r.Numero + " " + r.Cliente + " " + r.Telefono, txtBuscarReserva.Text)) return false;
             if (dpFiltroEntrada.SelectedDate.HasValue && r.Entrada.Date < dpFiltroEntrada.SelectedDate.Value.Date) return false;
             ComboBoxItem est = cmbFiltroEstadoReserva.SelectedItem as ComboBoxItem;
             if (cmbFiltroEstadoReserva.SelectedIndex > 0 && est != null && r.TextoEstado != est.Content.ToString()) return false;
@@ -82,8 +83,8 @@ namespace CampingRobledal
                 "Teléfono: " + r.Telefono + (string.IsNullOrWhiteSpace(r.Telefono2) ? "" : " / " + r.Telefono2) + "\n" +
                 "E-mail: " + (string.IsNullOrWhiteSpace(r.Email) ? "—" : r.Email) + "\n\n" +
                 "Alojamiento: " + (r.Alojamiento == null ? "—" : r.Alojamiento.Nombre) + "\n" +
-                "Entrada: " + r.Entrada.ToString("dd/MM/yyyy") + " a las " + r.HoraEntrada + "\n" +
-                "Salida: " + r.Salida.ToString("dd/MM/yyyy") + " a las " + r.HoraSalida + "\n" +
+                "Entrada: " + r.Entrada.ToString("dd/MM/yyyy") + ConHora(r.HoraEntrada) + "\n" +
+                "Salida: " + r.Salida.ToString("dd/MM/yyyy") + ConHora(r.HoraSalida) + "\n" +
                 "Noches: " + r.Noches + "\n" +
                 "Ocupantes: " + r.Ocupantes + "\n" +
                 "Importe: " + r.Importe.ToString("0.00") + " €\n\n" +
@@ -92,17 +93,18 @@ namespace CampingRobledal
                 (string.IsNullOrWhiteSpace(r.OtrasSolicitudes) ? "" : "\nOtras solicitudes: " + r.OtrasSolicitudes);
         }
 
+        /// <summary>« a las 14:00» o nada si la hora (opcional) está vacía.</summary>
+        private static string ConHora(string hora)
+        {
+            return string.IsNullOrWhiteSpace(hora) ? "" : " a las " + hora.Trim();
+        }
+
         private void btnCheckIn_Click(object sender, RoutedEventArgs e)
         {
             Reserva r = ReservaSeleccionada;
             if (r == null || r.Estado != EstadoReserva.Confirmada) return;
             r.Estado = EstadoReserva.CheckIn;
-            var anteriorAlojamiento = cmbFiltroAlojamiento.SelectedItem as string;
-            var opcionesAlojamiento = new[] { "Todos" }.Concat(DatosPrueba.TodosLosAlojamientos().Select(a => a.Nombre)).ToList();
-            cmbFiltroAlojamiento.ItemsSource = opcionesAlojamiento;
-            cmbFiltroAlojamiento.SelectedItem = opcionesAlojamiento.Contains(anteriorAlojamiento) ? anteriorAlojamiento : "Todos";
-            dgReservas.Items.Refresh();
-            dgReservas_SelectionChanged(dgReservas, null);
+            ActualizarVista();
             VentanaPrincipal.MostrarEstado("Check-in de la reserva " + r.Numero + " realizado");
         }
 
@@ -154,8 +156,18 @@ namespace CampingRobledal
             VentanaPrincipal.MostrarEstado($"Reserva {reserva.Numero} guardada");
         }
 
+        /// <summary>Rellena el filtro de alojamientos conservando la elección (puede haber altas o bajas en otra pestaña).</summary>
+        private void RecargarFiltroAlojamiento()
+        {
+            var anteriorAlojamiento = cmbFiltroAlojamiento.SelectedItem as string;
+            var opcionesAlojamiento = new[] { "Todos" }.Concat(DatosPrueba.TodosLosAlojamientos().Select(a => a.Nombre)).ToList();
+            cmbFiltroAlojamiento.ItemsSource = opcionesAlojamiento;
+            cmbFiltroAlojamiento.SelectedItem = opcionesAlojamiento.Contains(anteriorAlojamiento) ? anteriorAlojamiento : "Todos";
+        }
+
         internal void ActualizarVista()
         {
+            RecargarFiltroAlojamiento();
             dgReservas.Items.Refresh();
             dgReservas_SelectionChanged(dgReservas, null);
         }

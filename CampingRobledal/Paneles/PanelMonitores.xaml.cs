@@ -143,7 +143,7 @@ namespace CampingRobledal
             var monitor = MonitorSeleccionado;
             if (monitor == null || !monitor.Activo) return;
             string mensaje = "El monitor dejará de estar disponible para nuevas asignaciones. Se conservarán sus actividades.";
-            if (!VentanaConfirmacion.Confirmar(Window.GetWindow(this), $"¿Dar de baja {monitor.NombreCompleto}?", mensaje, "Dar de baja")) return;
+            if (!VentanaConfirmacion.Confirmar(Window.GetWindow(this), $"¿Dar de baja a {monitor.NombreCompleto}?", mensaje, "Dar de baja")) return;
 
             monitor.Activo = false;
             ActualizarVista();

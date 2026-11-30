@@ -147,7 +147,10 @@ namespace CampingRobledal
             if (parcela == null) return;
             var afectadas = DatosPrueba.Reservas.Where(r => r.Alojamiento == parcela).ToList();
             int activas = afectadas.Count(r => r.Estado == EstadoReserva.Confirmada || r.Estado == EstadoReserva.CheckIn);
-            string mensaje = $"Se eliminará el alojamiento. Quedarán sin alojamiento {afectadas.Count} reservas, de las cuales {activas} están confirmadas o con check-in.";
+            string mensaje = afectadas.Count == 0
+                ? "Se eliminará el alojamiento. No tiene reservas asociadas."
+                : $"Se eliminará el alojamiento. {afectadas.Count} {(afectadas.Count == 1 ? "reserva quedará" : "reservas quedarán")} sin alojamiento"
+                  + $" ({activas} {(activas == 1 ? "confirmada o con check-in" : "confirmadas o con check-in")}).";
             if (!VentanaConfirmacion.Confirmar(Window.GetWindow(this), $"¿Eliminar {parcela.Nombre}?", mensaje, "Eliminar")) return;
 
             foreach (var reserva in afectadas) reserva.Alojamiento = null;

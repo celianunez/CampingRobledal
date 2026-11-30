@@ -117,6 +117,15 @@ namespace CampingRobledal
                 }
         }
 
+        private void Window_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == System.Windows.Input.Key.Escape)
+            {
+                e.Handled = true;
+                Close();
+            }
+        }
+
         private void Window_Closed(object sender, System.EventArgs e)
         {
             instancia = null;

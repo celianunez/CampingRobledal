@@ -4,7 +4,7 @@
         Title="Ayuda · Camping El Robledal" Width="860" Height="580" MinWidth="640" MinHeight="420"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource ColorFondo}" FontFamily="{StaticResource FuentePrincipal}"
-        FontSize="{StaticResource TamanoTexto}" Closed="Window_Closed">
+        FontSize="{StaticResource TamanoTexto}" Closed="Window_Closed" PreviewKeyDown="Window_PreviewKeyDown">
     <Grid Margin="12">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="240" MinWidth="180"/>

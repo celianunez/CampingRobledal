@@ -385,6 +385,11 @@ namespace CampingRobledal
                 e.Handled = true;
                 Close();
             }
+            else if (e.Key == Key.F1)
+            {
+                e.Handled = true;
+                VentanaAyuda.Abrir("Ver la disponibilidad");
+            }
         }
     }
 }
