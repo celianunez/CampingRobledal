@@ -1,25 +1,33 @@
 # HANDOFF — Camping El Robledal
 Actualizado el 30 de noviembre de 2026 · rama claude/camping-robledal-fases-0-1-uximej
+
 ## Objetivo
-Completar la fase 3 de altas, modificaciones y confirmaciones.
+Revisar el posible fallo del calendario (`VentanaDisponibilidad`) y completar las pruebas manuales b–h pedidas por Adam.
+
 ## Hecho (verificado)
-Compilación Release correcta en Windows (.NET SDK 8.0.428). Prueba WPF de los cinco formularios nuevos, edición de reserva sin mutar el original, capacidad, solapamiento, estancias consecutivas y guardado modal superada.
-Revisión de 6 fallos corregida y verificada con `dotnet build` (0 errores, 0 advertencias) y pruebas WPF: regla única de disponibilidad (`Utilidades/Disponibilidad.cs`), bloqueo de alojamiento en reparación, estancia mínima de bungalow en formulario y calendario, búsqueda de parcelas por ubicación, F1 en login y claridad de selección en `VentanaDisponibilidad`.
+- `dotnet build CampingRobledal.sln`: 0 errores y 0 advertencias.
+- Calendario: se repitió con ratón real la secuencia Parcela 6 → Ver disponibilidad → clic en R de Parcela 1 → Parcela 2 día 4 → Parcela 6 día 1. El borde negro y el texto «Parcela 6 · entrada 01/07/2027…» aparecen bien. No es un fallo del código (ver «Decisiones»).
+- Pruebas con ratón y teclado sobre la app real (control del escritorio), todas OK: g (reserva R-0009 de Ana Ruiz, días 1–3 de Parcela 6 pasan a R y sale en Reservas), h (el formulario recibe Parcela 3 y 02/12–04/12/2026), e (Cancelar conserva «Prueba», Guardar y salir no cierra y muestra errores, Salir sin guardar no crea nada), f (R-0001 conserva 610000000), c (Cancelar → sigue Confirmada; confirmar → Anulada tachada), d (Lucía Prieto Vega → De baja), b (Parcela 10 desaparece).
+- Corregido y vuelto a probar: la barra de estado decía «Parcela Parcela 10 eliminada» (también en bungalows) y, sin alojamiento elegido, Ocupantes = 1 salía como error.
+
 ## En curso
-Fase 4 escrita (sin compilar en Windows todavía): VentanaDisponibilidad (calendario alojamiento × día, selección de días libres, Reservar), DialogoAcercaDe y VentanaAyuda con búsqueda y tema según pestaña. Conectadas desde Parcelas, Bungalows, DialogoReserva, menú Ayuda y F1.
+Nada.
 
 ## Siguiente paso (exacto)
-1. Compilar en Windows y corregir errores de la fase 4.
-2. Probar: calendario (clic en día libre, segundo clic para ampliar, Reservar), «Ver disponibilidad» desde el formulario de reserva, F1 en cada pestaña, Acerca de.
-3. Fase 5: repaso de tooltips, integración en develop, prueba en otro equipo, merge a main, etiqueta hito2.
+Fase 5: repaso de tooltips, integración en develop, prueba en otro equipo, merge a main y etiqueta hito2.
 
 ## Datos del entorno
-WPF para Windows, .NET 8.
-## Decisiones tomadas (y por qué)
-Se conservan las decisiones del hito 1 y los nombres del XAML.
+WPF, Windows, .NET 8 (SDK en `C:\Users\adamm\.dotnet\dotnet.exe`). Usuario de prueba: celia.
+
+## Decisiones tomadas
+- Calendario: la lógica de `Celda_Click`/`EstaSeleccionada` es correcta; recrear las celdas dentro de `MouseLeftButtonDown` no rompe nada. Lo más probable es que el borde no se viera en una captura reducida (3 px negros sobre verde oscuro) o que el clic cayera en el hueco de 2 px entre celdas (el `Grid` no tiene fondo, así que ese clic no llega a ninguna celda). No se tocó el código.
+- Detalle observado, sin cambiar: al hacer clic en un día no libre con una selección ya hecha, el texto muestra el aviso pero la selección y «Reservar» siguen activos.
+
 ## No hacer / trampas conocidas
-Cerrar sin guardar debe conservar los valores originales.
+Cerrar la app antes de compilar: si está abierta, el .exe queda bloqueado y la compilación falla.
+
 ## Preguntas abiertas para Adam
-Ninguna.
+¿Quieres que el aviso de día no libre borre la selección anterior o que vuelva a mostrar el resumen de la selección?
+
 ## Cómo verificar
-Compilar CampingRobledal.sln y probar altas, cambios, descartes y bajas desde las cinco tablas.
+Compilar y repetir los flujos b–h desde la app (los datos se reinician al abrirla).
