@@ -153,7 +153,7 @@ namespace CampingRobledal
             foreach (var reserva in afectadas) reserva.Alojamiento = null;
             DatosPrueba.Bungalows.Remove(bungalow);
             ActualizarVista();
-            VentanaPrincipal.MostrarEstado($"Bungalow {bungalow.Nombre} eliminado");
+            VentanaPrincipal.MostrarEstado($"{bungalow.Nombre} eliminado");
         }
 
         public void EnfocarBusqueda() { txtBuscarBungalow.Focus(); txtBuscarBungalow.SelectAll(); }
