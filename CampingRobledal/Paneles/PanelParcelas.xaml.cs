@@ -35,7 +35,7 @@ namespace CampingRobledal
         {
             Parcela p = o as Parcela;
             if (p == null) return false;
-            if (!Texto.Contiene(p.Id + " " + p.Nombre, txtBuscarParcela.Text)) return false;
+            if (!Texto.Contiene(p.Id + " " + p.Nombre + " " + p.Ubicacion, txtBuscarParcela.Text)) return false;
             string cat = Seleccion(cmbFiltroCategoria);
             if (cat != null && p.TextoCategoria != cat) return false;
             string est = Seleccion(cmbFiltroEstadoParcela);

@@ -10,7 +10,7 @@
         <WrapPanel Grid.Row="0" Margin="0,0,0,8">
             <TextBlock Text="Buscar:" VerticalAlignment="Center" Margin="0,0,6,0"/>
             <TextBox x:Name="txtBuscarParcela" Width="200" Margin="0,0,16,0"
-                     ToolTip="Busca por código o nombre de la parcela (Ctrl+F)" TextChanged="Filtro_Cambiado"/>
+                     ToolTip="Busca por código, nombre o ubicación (Ctrl+F)" TextChanged="Filtro_Cambiado"/>
             <TextBlock Text="Categoría:" VerticalAlignment="Center" Margin="0,0,6,0"/>
             <ComboBox x:Name="cmbFiltroCategoria" Width="120" Margin="0,0,16,0" SelectedIndex="0"
                       ToolTip="Filtra por categoría de parcela" SelectionChanged="Filtro_Cambiado">
