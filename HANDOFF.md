@@ -21,13 +21,13 @@ WPF, Windows, .NET 8 (SDK en `C:\Users\adamm\.dotnet\dotnet.exe`). Usuario de pr
 
 ## Decisiones tomadas
 - Calendario: la lógica de `Celda_Click`/`EstaSeleccionada` es correcta; recrear las celdas dentro de `MouseLeftButtonDown` no rompe nada. Lo más probable es que el borde no se viera en una captura reducida (3 px negros sobre verde oscuro) o que el clic cayera en el hueco de 2 px entre celdas (el `Grid` no tiene fondo, así que ese clic no llega a ninguna celda). No se tocó el código.
-- Detalle observado, sin cambiar: al hacer clic en un día no libre con una selección ya hecha, el texto muestra el aviso pero la selección y «Reservar» siguen activos.
+- Al hacer clic en un día no libre con una selección ya hecha, se muestra el aviso y la selección y «Reservar» siguen activos. Adam decidió dejarlo así (30/11/2026).
 
 ## No hacer / trampas conocidas
 Cerrar la app antes de compilar: si está abierta, el .exe queda bloqueado y la compilación falla.
 
 ## Preguntas abiertas para Adam
-¿Quieres que el aviso de día no libre borre la selección anterior o que vuelva a mostrar el resumen de la selección?
+Ninguna.
 
 ## Cómo verificar
 Compilar y repetir los flujos b–h desde la app (los datos se reinician al abrirla).
