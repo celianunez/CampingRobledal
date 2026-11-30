@@ -134,5 +134,14 @@ namespace CampingRobledal
         {
             Close();
         }
+
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.F1)
+            {
+                e.Handled = true;
+                VentanaAyuda.Abrir("Iniciar sesión");
+            }
+        }
     }
 }

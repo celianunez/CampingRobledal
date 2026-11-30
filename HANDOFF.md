@@ -1,9 +1,10 @@
 # HANDOFF — Camping El Robledal
-Actualizado el 24 de noviembre de 2026 · rama claude/camping-robledal-fases-0-1-uximej
+Actualizado el 30 de noviembre de 2026 · rama claude/camping-robledal-fases-0-1-uximej
 ## Objetivo
 Completar la fase 3 de altas, modificaciones y confirmaciones.
 ## Hecho (verificado)
 Compilación Release correcta en Windows (.NET SDK 8.0.428). Prueba WPF de los cinco formularios nuevos, edición de reserva sin mutar el original, capacidad, solapamiento, estancias consecutivas y guardado modal superada.
+Revisión de 6 fallos corregida y verificada con `dotnet build` (0 errores, 0 advertencias) y pruebas WPF: regla única de disponibilidad (`Utilidades/Disponibilidad.cs`), bloqueo de alojamiento en reparación, estancia mínima de bungalow en formulario y calendario, búsqueda de parcelas por ubicación, F1 en login y claridad de selección en `VentanaDisponibilidad`.
 ## En curso
 Fase 4 escrita (sin compilar en Windows todavía): VentanaDisponibilidad (calendario alojamiento × día, selección de días libres, Reservar), DialogoAcercaDe y VentanaAyuda con búsqueda y tema según pestaña. Conectadas desde Parcelas, Bungalows, DialogoReserva, menú Ayuda y F1.
 

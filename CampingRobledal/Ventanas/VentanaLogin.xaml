@@ -4,7 +4,7 @@
         Title="Camping El Robledal · Gestión" Width="480" Height="560" MinWidth="420" MinHeight="520"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource ColorFondo}" FontFamily="{StaticResource FuentePrincipal}"
-        FontSize="{StaticResource TamanoTexto}">
+        FontSize="{StaticResource TamanoTexto}" PreviewKeyDown="Window_PreviewKeyDown">
     <Grid Margin="40,24">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
